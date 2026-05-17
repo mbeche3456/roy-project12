@@ -65,8 +65,10 @@
   </div>
 
   <script>
-    // Backend is hosted via Supabase.
-    window.API_BASE_URL = 'https://myoqehyaoagfdwcflbsw.supabase.co';
+    // This must point to your custom backend server URL, not the Supabase project URL.
+    // Example if your Node backend is running locally: window.API_BASE_URL = 'http://localhost:3000';
+    // Leave blank if the admin page is served from the same host as the backend.
+    window.API_BASE_URL = '';
   </script>
   <script src="admin.js"></script>
 </body>
