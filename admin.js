@@ -8,6 +8,11 @@ let adminToken = '';
 let isLoggedIn = false;
 let editingMenuId = null;
 
+const API_BASE = window.API_BASE_URL || '';
+
+function apiFetch(path, options){
+  return fetch(`${API_BASE}${path}`, options);
+}
 
 function showToast(message){
   const toast = document.getElementById('toast');
@@ -18,7 +23,7 @@ function showToast(message){
 
 async function fetchOrders(){
   try{
-    const res = await fetch('/api/admin/orders', { headers: { 'x-admin-token': adminToken } });
+    const res = await apiFetch('/api/admin/orders', { headers: { 'x-admin-token': adminToken } });
     if(res.status === 401) return ordersRoot.innerHTML = '<p>Unauthorized — invalid token</p>';
     const data = await res.json();
     renderOrders(data);
@@ -30,7 +35,7 @@ async function fetchOrders(){
 
 async function fetchMenu(){
   try{
-    const res = await fetch('/api/admin/menu', { headers: { 'x-admin-token': adminToken } });
+    const res = await apiFetch('/api/admin/menu', { headers: { 'x-admin-token': adminToken } });
     if(res.status === 401) return document.getElementById('menuRoot').innerHTML = '<p>Unauthorized — invalid token</p>';
     const data = await res.json();
     renderMenu(data);
@@ -55,7 +60,7 @@ async function adminLogin(){
   adminToken = adminTokenInput.value.trim();
   if(!adminToken) return showToast('Enter admin token');
   try{
-    const res = await fetch('/api/admin/orders', { headers: { 'x-admin-token': adminToken } });
+    const res = await apiFetch('/api/admin/orders', { headers: { 'x-admin-token': adminToken } });
     if(res.status === 401){
       showToast('Invalid admin token');
       setAdminLoggedIn(false);
@@ -109,7 +114,7 @@ function renderMenu(items){
     try{
       const ok = await showAdminConfirm('Delete this menu item?');
       if(!ok) return;
-      const res = await fetch(`/api/admin/menu/${id}`, { method: 'DELETE', headers: { 'x-admin-token': adminToken } });
+      const res = await apiFetch(`/api/admin/menu/${id}`, { method: 'DELETE', headers: { 'x-admin-token': adminToken } });
       if(res.ok){ showToast('Deleted'); fetchMenu(); }
       else showToast('Delete failed');
     }catch(err){ console.error(err); showToast('Request error'); }
@@ -118,7 +123,7 @@ function renderMenu(items){
 
 async function loadMenuItemIntoForm(id){
   try{
-    const res = await fetch('/api/admin/menu', { headers: { 'x-admin-token': adminToken } });
+    const res = await apiFetch('/api/admin/menu', { headers: { 'x-admin-token': adminToken } });
     if(!res.ok) return showToast('Unable to load');
     const items = await res.json();
     const item = items.find(x=>String(x.id)===String(id));
@@ -155,11 +160,11 @@ async function saveMenuItem(){
     if(!ok) return;
 
     if(editingMenuId){
-      const res = await fetch(`/api/admin/menu/${editingMenuId}`, { method: 'PUT', headers: { 'Content-Type':'application/json','x-admin-token': adminToken }, body: JSON.stringify(payload) });
+      const res = await apiFetch(`/api/admin/menu/${editingMenuId}`, { method: 'PUT', headers: { 'Content-Type':'application/json','x-admin-token': adminToken }, body: JSON.stringify(payload) });
       if(res.ok){ showToast('Updated'); resetMenuForm(); fetchMenu(); }
       else showToast('Update failed');
     } else {
-      const res = await fetch('/api/admin/menu', { method: 'POST', headers: { 'Content-Type':'application/json','x-admin-token': adminToken }, body: JSON.stringify(payload) });
+      const res = await apiFetch('/api/admin/menu', { method: 'POST', headers: { 'Content-Type':'application/json','x-admin-token': adminToken }, body: JSON.stringify(payload) });
       if(res.ok){ showToast('Added'); resetMenuForm(); fetchMenu(); }
       else showToast('Add failed');
     }
@@ -217,7 +222,7 @@ function renderOrders(orders){
       try{
         const ok = await showAdminConfirm(`Change order #${id} status to \"${status}\"?`);
         if(!ok) return;
-        const res = await fetch(`/api/admin/orders/${id}/status`, {
+        const res = await apiFetch(`/api/admin/orders/${id}/status`, {
           method: 'POST',
           headers: {'Content-Type':'application/json', 'x-admin-token': adminToken},
           body: JSON.stringify({ status })
